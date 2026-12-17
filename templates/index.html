@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Chat Room</title>
+    </head>
+    <body>
+        <h1>Chat Room</h1>
+        <ul id="messages"></ul>
+        <input type="text" id="message-input" placeholder="Type a message...">
+        <button id="send-button">Send</button>
+
+        <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+        <script>
+            const socket = io();
+
+            const messages = document.getElementById("messages");
+            const input = document.getElementById("message-input");
+            const sendButton = document.getElementById("send-button");
+
+            let username = prompt("Bellooo");
+            if (! username) {
+                username = "Anonymous";
+            }
+
+            socket.on("connect", function () {
+                console.log("Connected to the chat server!");
+            
+            });
+
+            sendButton.addEventListener("click", function () {
+                const text = input.value;
+                if (text === "") {
+                    return;                    
+                }
+                socket.emit("chat message", { name: username, text: text});
+                input.value = "";
+
+            });
+
+            socket.on("chat message", function (data) {
+                const item = document.createElement("li");
+                item.textContent = data.name + " : " + data.text;
+                messages.appendChild(item);
+            
+            });
+        </script>
+    </body>
+</html>
